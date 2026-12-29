@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sanitaar_sketch — Éditeur local de schéma sanitaire</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🚿 sanitaar_sketch</h1>
+  <span class="sub">Éditeur local — schéma nourrice EF / EC / bouclage</span>
+  <button id="btnNew">Nouveau</button>
+  <label class="btn">📂 Importer JSON<input type="file" id="fileImport" accept=".json" hidden></label>
+  <button id="btnJson">💾 Exporter JSON</button>
+  <button id="btnPng">🖼️ PNG</button>
+  <button id="btnPdf" class="primary">🖨️ PDF / Imprimer</button>
+  <span id="saveState">Sauvegarde auto ✓</span>
+</header>
+
+<main>
+  <aside class="side">
+    <div class="card">
+      <h2>Projet</h2>
+      <label class="f">Titre du document</label><input id="m-titre">
+      <label class="f">Numéro compteur</label><input id="m-compteur" placeholder="ex : 12345678">
+      <div class="grid2">
+        <div><label class="f">Client</label><input id="m-client"></div>
+        <div><label class="f">Date</label><input id="m-date" type="date"></div>
+      </div>
+      <label class="f">Adresse / localisation nourrice</label><input id="m-adresse" placeholder="Ex : Placard technique — étage 1">
+      <div class="grid2">
+        <div><label class="f">Réalisateur</label><input id="m-auteur"></div>
+        <div><label class="f">Tél / contact</label><input id="m-contact"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Options réseaux</h2>
+      <label class="f">Matériau (projet)</label>
+      <select id="o-mat">
+        <option>Multicouche</option><option>PER</option><option>Cuivre</option>
+        <option>PVC</option><option>Tube électrozingué</option>
+      </select>
+
+      <div class="grid2" style="margin-top:8px">
+        <div><label class="f">Ø arrivée Eau Froide</label><input id="o-arr-ef" placeholder="ex : 20×25"></div>
+        <div><label class="f">Ø arrivée Eau Chaude</label><input id="o-arr-ec" placeholder="ex : 16×20"></div>
+      </div>
+
+      <div class="net" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+        <h3 style="font-size:11px;color:var(--accent);margin:0 0 8px">⚙ Valeurs par défaut pour nouveaux départs</h3>
+        <div class="grid2">
+          <div><label class="f">Matériau par défaut</label>
+            <select id="o-mat-defaut">
+              <option>Multicouche</option><option>PER</option><option>Cuivre</option>
+              <option>PVC</option><option>Tube électrozingué</option>
+            </select>
+          </div>
+          <div><label class="f">Diamètre par défaut</label>
+            <select id="o-diam-defaut">
+              <option>16×2</option><option>20×2</option><option>26×3</option>
+              <option>32×3</option><option>10×12</option><option>13×16</option>
+              <option>16×20</option><option>20×25</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:8px">
+        <div><label class="f">Pression service</label><input id="o-press" placeholder="3 bars"></div>
+        <div><label class="f">N° compteur / ballon</label><input id="o-ref" placeholder="Repère matériel"></div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="f">Direction EF (source)</label>
+          <select id="o-ef-dir">
+            <option value="ltr">⬅ Gauche → Droite</option>
+            <option value="rtl">Droite ← Gauche ➡</option>
+          </select>
+        </div>
+        <div>
+          <label class="f">Direction EC (source)</label>
+          <select id="o-ec-dir">
+            <option value="ltr">⬅ Gauche → Droite</option>
+            <option value="rtl">Droite ← Gauche ➡</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="o-bouc"> Bouclage ECS existant</label>
+
+      <label class="f" style="margin-top:10px">Ordre vertical des nourrices</label>
+      <select id="o-order">
+        <option value="ef-first">Eau froide en haut (défaut)</option>
+        <option value="ec-first">Eau chaude en haut</option>
+      </select>
+    </div>
+
+    <div class="card help">
+      <h2>Mode d'emploi</h2>
+      <b>1.</b> Cliquez sur <b>+ Prolonger</b> à droite de chaque nourrice pour ajouter 2 départs, ou sur le <b>+</b> bleu après le dernier circuit pour en ajouter un seul.<br>
+      <b>2.</b> Éditez directement les <b>textboxes</b> sur le schéma (pièce, équipement, diamètre, remarque).<br>
+      <b>3.</b> Le bouton <b>✕</b> rouge supprime un circuit.<br>
+      <b>4.</b> <b>Exporter JSON</b> pour reprendre le chantier plus tard.<br>
+      <b>5.</b> <b>PDF / Imprimer</b> → A4 paysage, les boutons disparaissent à l'impression.<br>
+      <b>6.</b> Le code <b>REP</b> (ex : REP EC-03) est à reporter sur l'étiquette du tube.
+    </div>
+    
+    <div class="card help">
+      Copyright (c) 2027 MDitor-map — sanitaar_sketch<br>
+      Licence : Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)<br>
+    </div>
+  </aside>
+
+  <section class="canvas">
+    <div id="print-root"><div id="svg-holder"></div></div>
+  </section>
+</main>
+
+<datalist id="dl-piece"><option>Cuisine</option><option>Salle de bain</option><option>Salle d'eau</option><option>WC</option><option>Buanderie</option><option>Chambre</option><option>Cellier</option><option>Terrasse</option><option>Jardin</option><option>Garage</option><option>Cave</option><option>Étage</option></datalist>
+<datalist id="dl-equip"><option>Évier</option><option>Lavabo</option><option>Douche</option><option>Baignoire</option><option>WC</option><option>Lave-linge</option><option>Lave-vaisselle</option><option>Robinet extérieur</option><option>Sèche-serviettes</option><option>Point d'eau</option></datalist>
+
+<script src="schema.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
