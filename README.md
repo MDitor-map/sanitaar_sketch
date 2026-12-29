@@ -1,5 +1,5 @@
 # sanitaar_sketch
-##Licence : Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+## Licence : Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
 
 Éditeur local de schéma de **distribution sanitaire** (nourrices EF / EC / bouclage).
 
